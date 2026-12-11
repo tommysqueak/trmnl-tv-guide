@@ -14,11 +14,11 @@
         <div class="flex flex--row flex--top gap--small grow">
       {% endif %}
       <div class="flex flex--col flex--top flex--left gap--small grow">
-        <span class="title--medium">{{ channel.name }}</span>
+        <span class="title--base">{{ channel.name }}</span>
         {% if channel.now %}
           <div>
             <span class="label--small">{{ channel.now.start | date: "%s" | plus: offset | date: "%H:%M" }}–{{ channel.now.end | date: "%s" | plus: offset | date: "%H:%M" }}</span>
-            <span class="title--medium">{{ channel.now.title }}</span>
+            <span class="title--base">{{ channel.now.title }}</span>
           </div>
         {% endif %}
         {% for p in channel.next %}
