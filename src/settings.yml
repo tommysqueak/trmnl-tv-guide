@@ -12,7 +12,7 @@ polling_verb: get
 framework_version: latest
 polling_url: ''
 polling_headers: ''
-name: My Plugin
+name: UK TV Guide
 description: ''
 refresh_interval: 1440
 custom_fields:

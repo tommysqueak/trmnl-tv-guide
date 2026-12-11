@@ -2,7 +2,7 @@
 
 # This plugin's tests, run with `trmnlp test` (add `--report report` for a page of every screen it drew).
 # Docs: https://github.com/usetrmnl/trmnlp#testing-plugins
-RSpec.describe 'My Plugin' do
+RSpec.describe 'UK TV Guide' do
   # Canned answers for the requests the plugin makes, its polling urls and its transform's own, e.g.
   #   { 'https://api.example.com/*' => { json: { temperature: 21 } } }
   let(:mocks) do
