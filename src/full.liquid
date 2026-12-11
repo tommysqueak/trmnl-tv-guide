@@ -2,10 +2,15 @@
 {% assign count = channels | size %}
 {% assign following = followed | size %}
 
-{% if count == 0 %}
+{% if error %}
   <div class="layout layout--col layout--center gap--large">
     <span class="title title--large">Guide unavailable</span>
     <span class="content--small">TV listings could not be fetched or read. They will retry on the next refresh.</span>
+  </div>
+{% elsif count == 0 and following == 0 %}
+  <div class="layout layout--col layout--center gap--large">
+    <span class="title title--large">No channels chosen</span>
+    <span class="content--small">Add a comma-separated list of channel names to the plugin's Channels setting, e.g. BBC One, ITV1, Channel 4, 5.</span>
   </div>
 {% else %}
   <div class="layout layout--col layout--stretch-x gap--small">
@@ -21,6 +26,12 @@
         {% endif %}
       </div>
     {% endfor %}
+    {% if count == 0 %}
+      <div class="flex flex--row flex--top flex--left gap--small">
+        <span class="title--base">No channels chosen</span>
+        <span class="content--base">Add a comma-separated list of channel names to the plugin's Channels setting, e.g. BBC One, ITV1, Channel 4, 5.</span>
+      </div>
+    {% endif %}
     {% for channel in channels %}
       {% assign column = forloop.index0 | modulo: 2 %}
       {% if column == 0 %}
@@ -28,7 +39,9 @@
       {% endif %}
       <div class="flex flex--col flex--top flex--left gap--small grow">
         <span class="title--base">{{ channel.name }}</span>
-        {% if channel.now %}
+        {% if channel.unavailable %}
+          <span class="content--base">Unavailable</span>
+        {% elsif channel.now %}
           <div>
             <span class="label--small">{{ channel.now.start | date: "%s" | plus: offset | date: "%H:%M" }}–{{ channel.now.end | date: "%s" | plus: offset | date: "%H:%M" }}</span>
             <span class="title--base">{{ channel.now.title }}</span>

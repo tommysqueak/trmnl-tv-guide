@@ -1,15 +1,9 @@
+import re
 import requests
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 
 EPG_URL = "https://raw.githubusercontent.com/dp247/Freeview-EPG/refs/heads/master/epg.xml"
-CHANNEL_IDS = ["BBCOneLondonHD.uk", "ITV1HD.uk", "Channel4London.uk", "5.uk"]
-CHANNEL_NAME_MAP = {
-    "BBC Four HD": "BBC Four",
-    "BBC One East HD": "BBC One",
-    "BBC One North West HD": "BBC One",
-    "ITV1 Central (West) HD": "ITV",
-}
 FMT = "%Y%m%d%H%M%S %z"
 
 
@@ -21,15 +15,19 @@ class ChunkStream:
         return next(self.chunks, b"")
 
 
-def followed_queries(input):
+def field_names(input, field):
     values = input.get("trmnl", {}).get("plugin_settings", {}).get("custom_fields_values", {})
-    queries, seen = [], set()
-    for name in values.get("programmes", "").split(","):
+    names, seen = [], set()
+    for name in values.get(field, "").split(","):
         name = name.strip()
         if name and name.lower() not in seen:
             seen.add(name.lower())
-            queries.append(name)
-    return queries
+            names.append(name)
+    return names
+
+
+def slug(name):
+    return re.sub(r"[^a-z0-9]", "", name.lower())
 
 
 def now_and_next(programmes, now):
@@ -52,17 +50,27 @@ def record_match(matches, title, start, stop, channel):
 
 
 def run(input):
-    queries = followed_queries(input)
+    queries = field_names(input, "programmes")
+    chosen = field_names(input, "channels")
     matches = {q.lower(): None for q in queries}
+    wanted = {slug(name): None for name in chosen if slug(name)}
     try:
         resp = requests.get(EPG_URL, stream=True, timeout=8)
         resp.raise_for_status()
         now = datetime.now(timezone.utc)
-        programmes = {cid: [] for cid in CHANNEL_IDS}
+        programmes = {}
         names = {}
         for _, el in ET.iterparse(ChunkStream(resp.iter_content(64 * 1024)), events=("end",)):
             if el.tag == "channel":
-                names[el.get("id")] = el.findtext("display-name")
+                cid = el.get("id")
+                display = el.findtext("display-name")
+                names[cid] = display
+                epg = slug(display or "")
+                if epg:
+                    for key, hit in wanted.items():
+                        if hit is None and epg.startswith(key):
+                            wanted[key] = cid
+                            programmes.setdefault(cid, [])
             elif el.tag == "programme":
                 channel = el.get("channel")
                 title = el.findtext("title")
@@ -83,10 +91,14 @@ def run(input):
         return {"channels": [], "error": "epg_unavailable"}
 
     channels = []
-    for cid in CHANNEL_IDS:
-        now_p, next_ps = now_and_next(programmes[cid], now)
+    for name in chosen:
+        cid = wanted.get(slug(name))
+        if cid is None:
+            channels.append({"name": name, "unavailable": True, "now": None, "next": []})
+            continue
+        now_p, next_ps = now_and_next(programmes.get(cid, []), now)
         channels.append({
-            "name": CHANNEL_NAME_MAP.get(names[cid], names[cid]),
+            "name": names[cid],
             "now": to_entry(now_p) if now_p else None,
             "next": [to_entry(p) for p in next_ps],
         })
