@@ -161,7 +161,7 @@ RSpec.describe 'UK TV Guide' do
         ['Channel 4 London HD', '2030-01-02T20:00:00+00:00', '2030-01-02T21:30:00+00:00']
       )
       expect(followed.last.values_at('channel', 'start', 'end')).to eq(
-        ['BBC One London HD', '2030-01-02T20:00:00+00:00', '2030-01-02T21:00:00+00:00']
+        ['BBC One East HD', '2030-01-02T20:00:00+00:00', '2030-01-02T21:00:00+00:00']
       )
     end
 
