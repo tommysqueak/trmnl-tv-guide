@@ -21,6 +21,11 @@ custom_fields:
     name: Author bio
     github_url: https://github.com/tommysqueak
     optional: true
+  - keyname: channels
+    field_type: string
+    name: Channels
+    description: Comma-separated channel names to watch, e.g. BBC One, ITV1, Channel 4, 5
+    optional: true
   - keyname: programmes
     field_type: string
     name: Followed programmes

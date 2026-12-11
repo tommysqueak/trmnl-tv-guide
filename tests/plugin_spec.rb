@@ -11,7 +11,7 @@ RSpec.describe 'UK TV Guide' do
   end
 
   # The values of the custom fields in src/settings.yml to test with.
-  let(:custom_fields) { { 'programmes' => 'qi, film' } }
+  let(:custom_fields) { { 'channels' => 'BBC One, ITV1, Channel 4, 5', 'programmes' => 'qi, film' } }
 
   # Every view on TRMNL's devices, a failing API and every select option, checked for page errors and leaked values.
   it_behaves_like 'a publishable recipe'
@@ -28,16 +28,31 @@ RSpec.describe 'UK TV Guide' do
   let(:now) { '2030-01-02T20:30:00Z' }
 
   describe 'full view' do
-    it 'lists every channel with now and next in local time' do
-      screen = trmnl.render(view: 'full', now:, mocks:, custom_fields: {})
+    it 'lists every chosen channel with now and next in local time' do
+      screen = trmnl.render(view: 'full', now:, mocks:,
+        custom_fields: { 'channels' => 'bbc one, itv 1, channel-4, 5' })
 
-      expect(screen).to have_text('BBC One').and have_text('Evening News')
+      expect(screen).to have_text('BBC One East HD').and have_text('Evening News')
         .and have_text('21:00–22:00').and have_text('Drama Hour')
         .and have_text('22:00').and have_text('Late Film')
-        .and have_text('ITV').and have_text('Midweek Quiz')
+        .and have_text('ITV1 Central (West) HD').and have_text('Midweek Quiz')
         .and have_text('Channel 4 London HD').and have_text('Big Film')
         .and have_text('21:00–22:30').and have_text('5 HD').and have_text('Vet Show')
-        .and have_no_text('BBC One East HD').and have_no_text('ITV1 Central (West) HD')
+    end
+
+    it 'shows a setup hint when no channels are configured' do
+      screen = trmnl.render(view: 'full', now:, mocks:, custom_fields: {})
+
+      expect(screen).to have_text('No channels chosen')
+        .and have_text('comma-separated list of channel names')
+        .and have_no_text('Guide unavailable')
+    end
+
+    it 'shows an unavailable chosen channel under the name as entered' do
+      screen = trmnl.render(view: 'full', now:, mocks:, custom_fields: { 'channels' => 'Dave, bbc one' })
+
+      expect(screen).to have_text('Dave').and have_text('Unavailable')
+        .and have_text('BBC One East HD')
     end
 
     it 'shows the guide-unavailable state when the EPG cannot be fetched or parsed' do
@@ -66,21 +81,45 @@ RSpec.describe 'UK TV Guide' do
   end
 
   describe 'transform' do
-    it 'fetches the EPG and lists the four hardcoded channels' do
-      run = trmnl.transform(mocks:)
+    it 'reads the chosen channels and shows the EPG display names' do
+      run = trmnl.transform(now:, mocks:, custom_fields: { 'channels' => 'bbc one, itv1, channel 4, 5' })
 
       expect(run.error).to be_nil
       expect(run.requests.map { it[:url] }).to include(a_string_including('dp247/Freeview-EPG'))
       expect(run.data.fetch('channels').map { it.fetch('name') }).to eq(
-        ['BBC One', 'ITV', 'Channel 4 London HD', '5 HD']
+        ['BBC One East HD', 'ITV1 Central (West) HD', 'Channel 4 London HD', '5 HD']
       )
     end
 
+    it 'matches a chosen name ignoring case, whitespace and punctuation' do
+      run = trmnl.transform(now:, mocks:, custom_fields: { 'channels' => '  BBC-One! , Channel4 ' })
+
+      expect(run.data.fetch('channels').map { it.fetch('name') }).to eq(
+        ['BBC One East HD', 'Channel 4 London HD']
+      )
+    end
+
+    it 'reports a chosen channel with no EPG match as unavailable, under the name as entered' do
+      run = trmnl.transform(now:, mocks:, custom_fields: { 'channels' => 'Dave, bbc one' })
+      channels = run.data.fetch('channels')
+
+      expect(channels.first).to include('name' => 'Dave', 'unavailable' => true, 'now' => nil, 'next' => [])
+      expect(channels.last.fetch('name')).to eq('BBC One East HD')
+    end
+
+    it 'lists nothing when the channels field is empty' do
+      run = trmnl.transform(now:, mocks:, custom_fields: { 'channels' => ' , ' })
+
+      expect(run.data.fetch('channels')).to eq([])
+      expect(run.error).to be_nil
+    end
+
     it 'picks Now and the next two programmes per channel, as UTC ISO start/end' do
-      run = trmnl.transform(now: '2030-01-02T20:30:00Z', mocks:)
+      run = trmnl.transform(now: '2030-01-02T20:30:00Z', mocks:,
+        custom_fields: { 'channels' => 'BBC One, ITV1, Channel 4, 5' })
       channels = run.data.fetch('channels').to_h { [it.fetch('name'), it] }
 
-      bbc = channels.fetch('BBC One')
+      bbc = channels.fetch('BBC One East HD')
       expect(bbc.dig('now', 'title')).to eq('Evening News')
       expect(bbc.dig('now', 'start')).to eq('2030-01-02T20:00:00+00:00')
       expect(bbc.dig('now', 'end')).to eq('2030-01-02T21:00:00+00:00')
@@ -89,7 +128,7 @@ RSpec.describe 'UK TV Guide' do
         ['Late Film', '2030-01-02T22:00:00+00:00', '2030-01-02T22:30:00+00:00'],
       ])
 
-      itv = channels.fetch('ITV')
+      itv = channels.fetch('ITV1 Central (West) HD')
       expect(itv.fetch('now')).to be_nil
       expect(itv.fetch('next').map { it.fetch('title') }).to eq(['Midweek Quiz', 'Detective'])
       expect(itv.dig('next', 0, 'start')).to eq('2030-01-02T20:45:00+00:00')
