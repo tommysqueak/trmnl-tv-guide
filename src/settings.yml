@@ -14,7 +14,7 @@ polling_url: ''
 polling_headers: ''
 name: UK TV Guide
 description: ''
-refresh_interval: 1440
+refresh_interval: 1800
 custom_fields:
   - keyname: author_bio
     field_type: author_bio

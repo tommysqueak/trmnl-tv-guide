@@ -23,6 +23,31 @@ RSpec.describe 'UK TV Guide' do
   #   expect(trmnl.render(mocks:, custom_fields:)).to match_snapshot
   # end
 
+  # Europe/Ljubljana (the .trmnlp.yml time_zone) is UTC+1 on the frozen clock, so the
+  # rendered times below are one hour ahead of the EPG's UK times.
+  let(:now) { '2030-01-02T20:30:00Z' }
+
+  describe 'full view' do
+    it 'lists every channel with now and next in local time' do
+      screen = trmnl.render(view: 'full', now:, mocks:)
+
+      expect(screen).to have_text('BBC One London HD').and have_text('Evening News')
+        .and have_text('21:00–22:00').and have_text('Drama Hour')
+        .and have_text('22:00').and have_text('Late Film')
+        .and have_text('ITV1 HD').and have_text('Midweek Quiz')
+        .and have_text('Channel 4 London HD').and have_text('Big Film')
+        .and have_text('21:00–22:30').and have_text('5 HD').and have_text('Vet Show')
+    end
+
+    it 'shows the guide-unavailable state when the EPG cannot be fetched or parsed' do
+      screen = trmnl.render(view: 'full', now:, mocks: { '*' => { status: 500 } })
+
+      expect(screen).to have_text('Guide unavailable')
+        .and have_text('TV listings could not be fetched or read')
+        .and have_no_text('Evening News')
+    end
+  end
+
   describe 'transform' do
     it 'fetches the EPG and lists the four hardcoded channels' do
       run = trmnl.transform(mocks:)
@@ -34,20 +59,27 @@ RSpec.describe 'UK TV Guide' do
       )
     end
 
-    it 'picks Now and the next two programmes per channel' do
+    it 'picks Now and the next two programmes per channel, as UTC ISO start/end' do
       run = trmnl.transform(now: '2030-01-02T20:30:00Z', mocks:)
       channels = run.data.fetch('channels').to_h { [it.fetch('name'), it] }
 
       bbc = channels.fetch('BBC One London HD')
       expect(bbc.dig('now', 'title')).to eq('Evening News')
-      expect(bbc.fetch('next').map { it.fetch('title') }).to eq(['Drama Hour', 'Late Film'])
+      expect(bbc.dig('now', 'start')).to eq('2030-01-02T20:00:00+00:00')
+      expect(bbc.dig('now', 'end')).to eq('2030-01-02T21:00:00+00:00')
+      expect(bbc.fetch('next').map { it.values_at('title', 'start', 'end') }).to eq([
+        ['Drama Hour', '2030-01-02T21:00:00+00:00', '2030-01-02T22:00:00+00:00'],
+        ['Late Film', '2030-01-02T22:00:00+00:00', '2030-01-02T22:30:00+00:00'],
+      ])
 
       itv = channels.fetch('ITV1 HD')
       expect(itv.fetch('now')).to be_nil
       expect(itv.fetch('next').map { it.fetch('title') }).to eq(['Midweek Quiz', 'Detective'])
+      expect(itv.dig('next', 0, 'start')).to eq('2030-01-02T20:45:00+00:00')
 
       c4 = channels.fetch('Channel 4 London HD')
       expect(c4.dig('now', 'title')).to eq('Big Film')
+      expect(c4.dig('now', 'end')).to eq('2030-01-02T21:30:00+00:00')
       expect(c4.fetch('next').map { it.fetch('title') }).to eq(['After Film', 'Night Show'])
 
       five = channels.fetch('5 HD')
