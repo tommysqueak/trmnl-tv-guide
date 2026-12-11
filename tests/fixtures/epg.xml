@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tv generator-info-name="freeview-epg">
+  <channel id="BBCOneLondonHD.uk">
+    <display-name lang="en">BBC One London HD</display-name>
+    <icon src="https://example.com/bbc-one.png"></icon>
+  </channel>
+  <channel id="ITV1HD.uk">
+    <display-name lang="en">ITV1 HD</display-name>
+  </channel>
+  <channel id="Channel4London.uk">
+    <display-name lang="en">Channel 4 London HD</display-name>
+  </channel>
+  <channel id="5.uk">
+    <display-name lang="en">5 HD</display-name>
+  </channel>
+  <programme channel="BBCOneLondonHD.uk" start="20300102190000 +0000" stop="20300102200000 +0000">
+    <title lang="en">Fading News</title>
+    <desc lang="en">Already over.</desc>
+  </programme>
+  <programme channel="BBCOneLondonHD.uk" start="20300102200000 +0000" stop="20300102210000 +0000">
+    <title lang="en">Evening News</title>
+    <episode-num system="onscreen">S1E1</episode-num>
+  </programme>
+  <programme channel="BBCOneLondonHD.uk" start="20300102210000 +0000" stop="20300102220000 +0000">
+    <title lang="en">Drama Hour</title>
+  </programme>
+  <programme channel="BBCOneLondonHD.uk" start="20300102220000 +0000" stop="20300102223000 +0000">
+    <title lang="en">Late Film</title>
+  </programme>
+  <programme channel="BBCOneLondonHD.uk" start="20300102223000 +0000" stop="20300102230000 +0000">
+    <title lang="en">Extra</title>
+  </programme>
+  <programme channel="ITV1HD.uk" start="20300102190000 +0000" stop="20300102200000 +0000">
+    <title lang="en">Old Show</title>
+  </programme>
+  <programme channel="ITV1HD.uk" start="20300102204500 +0000" stop="20300102211500 +0000">
+    <title lang="en">Midweek Quiz</title>
+  </programme>
+  <programme channel="ITV1HD.uk" start="20300102211500 +0000" stop="20300102220000 +0000">
+    <title lang="en">Detective</title>
+  </programme>
+  <programme channel="Channel4London.uk" start="20300102200000 +0000" stop="20300102213000 +0000">
+    <title lang="en">Big Film</title>
+  </programme>
+  <programme channel="Channel4London.uk" start="20300102213000 +0000" stop="20300102220000 +0000">
+    <title lang="en">After Film</title>
+  </programme>
+  <programme channel="Channel4London.uk" start="20300102220000 +0000" stop="20300102230000 +0000">
+    <title lang="en">Night Show</title>
+  </programme>
+  <programme channel="5.uk" start="20300102200000 +0000" stop="20300102210000 +0000">
+    <title lang="en">Vet Show</title>
+  </programme>
+</tv>

@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-TRMNL e-ink device plugin: "UK TV Guide for Trmnl". There is no application code — the plugin is a manifest (`src/settings.yml`), Liquid views, and an optional serverless transform, all orchestrated by the `trmnlp` CLI (`trmnl_preview` gem / `trmnl/trmnlp` Docker image). Repo is currently the stock `trmnlp init` scaffold: `polling_url` is empty and views are placeholders.
+TRMNL e-ink device plugin: "UK TV Guide for Trmnl". The plugin is a manifest (`src/settings.yml`), Liquid views, and a serverless transform (`src/transform.py`), orchestrated by the `trmnlp` CLI (`trmnl_preview` gem / `trmnl/trmnlp` Docker image). `polling_url` is empty — the transform fetches its data itself; views are placeholders.
 
 ## Architecture & Data Flow
 
@@ -10,21 +10,22 @@ Framework-driven pipeline; the repo owns config and templates, the tool does the
 
 ```mermaid
 flowchart LR
-    A["src/settings.yml<br>(polling_url, custom_fields)"] --> B["framework polls API"]
-    B --> C["src/transform.py<br>(optional, run(input))"]
+    A["src/transform.py<br>(run(input))"] --> B["streams dp247/Freeview-EPG<br>21.7 MB XMLTV"]
+    B --> C["lean Now/Next JSON<br>per channel"]
     C --> D["Liquid views by screen size<br>full / half_horizontal / half_vertical / quadrant"]
     D --> E["TRMNL device<br>(trmnlp push)"]
 ```
 
-- HTTP is declarative (`strategy: polling`, `polling_verb`, `polling_url` in `settings.yml`) — never write fetch code in the repo.
+- The transform fetches the EPG itself (`polling_url` empty) — declarative polling is infeasible here: the 21.7 MB EPG served as `text/plain` reaches a transform as one string, and `json.loads` of it alone peaks ~99 MB against the hosted transform VM's 128 MB / 5 s. Self-fetch + streamed parse measures ~24 MB / 0.2 s.
+- `trmnlp test` mocks the transform's own HTTPS requests, so tests stay hermetic.
 - Output is device-screen HTML using TRMNL framework CSS classes, not standalone JSON.
 
 ## Key Directories
 
 | Path | Purpose |
 |---|---|
-| `src/` | Everything functional: `settings.yml` manifest, four `*.liquid` views, `shared.liquid` partial, `transform.py.example` stub |
-| `tests/` | `plugin_spec.rb` — the whole suite |
+| `src/` | Everything functional: `settings.yml` manifest, `transform.py`, four `*.liquid` views, `shared.liquid` partial |
+| `tests/` | `plugin_spec.rb` — the whole suite; `fixtures/epg.xml` — trimmed XMLTV served by mocks |
 | `bin/trmnlp` | Bash shim for the CLI: prefers gem-installed `trmnl_preview`, falls back to Docker `trmnl/trmnlp` |
 | `.github/workflows/trmnl.yml` | CI: lint, dockerized test, manual push to device |
 | `trmnl-tv-guide/` (nested) | Stray `.git` metadata only — never edit or treat as source |
@@ -51,7 +52,7 @@ CI (`.github/workflows/trmnl.yml`) runs lint + dockerized tests on every PR/push
 - **`My Plugin` is a rename chain**: `settings.yml` `name:`, the `title_bar` `<span class="title">` in all four views, and `RSpec.describe 'My Plugin'` in `tests/plugin_spec.rb` must change together.
 - **Custom fields** declared in `settings.yml` need values in two places: `.trmnlp.yml` `custom_fields:` and the `custom_fields` let in `tests/plugin_spec.rb`.
 - `settings.yml` booleans are quoted strings (`dark_mode: 'no'`), not YAML bools.
-- `transform.py.example` activates by **renaming** to `transform.py` (must define `def run(input)`); the `.example` file left in place means disabled.
+- `transform.py` must define `def run(input)`; the transform runs automatically whenever the file exists (`transform_runtime: disabled` in `.trmnlp.yml` turns it off).
 - `.trmnlp.yml` `{{ env.VARIABLE }}` interpolation is the only environment mechanism.
 - Ruby files start with `# frozen_string_literal: true`.
 
@@ -59,7 +60,8 @@ CI (`.github/workflows/trmnl.yml`) runs lint + dockerized tests on every PR/push
 
 - `src/settings.yml` — plugin manifest: polling config, name, refresh cadence, custom fields
 - `src/*.liquid` — device views; `src/shared.liquid` — partial shared across views
-- `src/transform.py.example` — transform contract reference (`run(input)` receives polled JSON incl. `trmnl` namespace, returns JSON-serialisable value)
+- `src/transform.py` — the transform: streams the Freeview EPG, returns a JSON-serialisable value (`run(input)` receives the `trmnl` namespace). On fetch/parse failure it returns `channels: []` plus `error: epg_unavailable` for the views' error state.
+- `tests/fixtures/epg.xml` — trimmed XMLTV around a fixed clock; served by the spec's mocks
 - `.trmnlp.yml` — local dev config: watch list, custom-field test values, variable overrides
 - `tests/plugin_spec.rb` — suite entry; doc link `https://github.com/usetrmnl/trmnlp#testing-plugins`
 - `bin/trmnlp` — CLI shim (pin Docker image tag `trmnl/trmnlp` here if pinning)
@@ -72,6 +74,7 @@ CI (`.github/workflows/trmnl.yml`) runs lint + dockerized tests on every PR/push
 ## Testing & QA
 
 - Single spec `tests/plugin_spec.rb`: `it_behaves_like 'a publishable recipe'` renders every view at all device sizes, simulates a failing API, iterates select options, and asserts no page errors or leaked values.
-- HTTP stubbing is in-memory via the `mocks` let: URL glob → response, e.g. `{ 'https://api.example.com/*' => { json: { temperature: 21 } } }`. Currently `{}` — wire mocks before testing real API rendering.
+- HTTP stubbing is in-memory via the `mocks` let: URL glob → response, and a transform's own requests need `mocks:` passed to `trmnl.transform` / `trmnl.render` directly. The fixture lives in `tests/fixtures/epg.xml`.
+- Local runs need two brew deps the Docker image bundles: `brew install libfaketime imagemagick` (frozen clock for `now:`; PNG post-processing).
 - Snapshot pixel-regression is available (`expect(trmnl.render(mocks:, custom_fields:)).to match_snapshot`) but commented out; `--update` records to `tests/snapshots/`.
 - No coverage tooling; the publishable-recipe gate in CI is the quality bar. Verification for template changes: `trmnlp test --report report`, inspect `report/` screenshots.
