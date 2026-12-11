@@ -4,6 +4,12 @@ from datetime import datetime, timezone
 
 EPG_URL = "https://raw.githubusercontent.com/dp247/Freeview-EPG/refs/heads/master/epg.xml"
 CHANNEL_IDS = ["BBCOneLondonHD.uk", "ITV1HD.uk", "Channel4London.uk", "5.uk"]
+CHANNEL_NAME_MAP = {
+    "BBC Four HD": "BBC Four",
+    "BBC One East HD": "BBC One",
+    "BBC One North West HD": "BBC One",
+    "ITV1 Central (West) HD": "ITV",
+}
 FMT = "%Y%m%d%H%M%S %z"
 
 
@@ -52,7 +58,7 @@ def run(input):
     for cid in CHANNEL_IDS:
         now_p, next_ps = now_and_next(programmes[cid], now)
         channels.append({
-            "name": names[cid],
+            "name": CHANNEL_NAME_MAP.get(names[cid], names[cid]),
             "now": to_entry(now_p) if now_p else None,
             "next": [to_entry(p) for p in next_ps],
         })

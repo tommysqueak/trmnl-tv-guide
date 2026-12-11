@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <tv generator-info-name="freeview-epg">
   <channel id="BBCOneLondonHD.uk">
-    <display-name lang="en">BBC One London HD</display-name>
+    <display-name lang="en">BBC One East HD</display-name>
     <icon src="https://example.com/bbc-one.png"></icon>
   </channel>
   <channel id="ITV1HD.uk">
-    <display-name lang="en">ITV1 HD</display-name>
+    <display-name lang="en">ITV1 Central (West) HD</display-name>
   </channel>
   <channel id="Channel4London.uk">
     <display-name lang="en">Channel 4 London HD</display-name>
