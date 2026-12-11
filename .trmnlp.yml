@@ -9,7 +9,8 @@ watch:
 time_zone: Europe/Ljubljana
 
 # values of custom fields (defined in src/settings.yml)
-custom_fields: {}
+custom_fields:
+  programmes: 'QI, Taskmaster'
 
 # override variables
 variables:

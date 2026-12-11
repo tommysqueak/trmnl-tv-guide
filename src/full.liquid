@@ -1,5 +1,6 @@
 {% assign offset = trmnl.user.utc_offset | default: 0 %}
 {% assign count = channels | size %}
+{% assign following = followed | size %}
 
 {% if count == 0 %}
   <div class="layout layout--col layout--center gap--large">
@@ -8,6 +9,18 @@
   </div>
 {% else %}
   <div class="layout layout--col layout--stretch-x gap--small">
+    {% for f in followed limit: 5 %}
+      <div class="flex flex--row flex--top flex--left gap--small">
+        {% if f.title %}
+          <span class="title--base">{{ f.title }}</span>
+          <span class="content--base">{{ f.channel }}</span>
+          <span class="label--small">{{ f.start | date: "%s" | plus: offset | date: "%H:%M" }}–{{ f.end | date: "%s" | plus: offset | date: "%H:%M" }}</span>
+        {% else %}
+          <span class="title--base">{{ f.query }}</span>
+          <span class="content--base">Not scheduled</span>
+        {% endif %}
+      </div>
+    {% endfor %}
     {% for channel in channels %}
       {% assign column = forloop.index0 | modulo: 2 %}
       {% if column == 0 %}
@@ -21,12 +34,14 @@
             <span class="title--base">{{ channel.now.title }}</span>
           </div>
         {% endif %}
-        {% for p in channel.next %}
-          <div>
-            <span class="label--gray">{{ p.start | date: "%s" | plus: offset | date: "%H:%M" }}</span>
-            <span class="content--base">{{ p.title }}</span>
-          </div>
-        {% endfor %}
+        {% if following == 0 %}
+          {% for p in channel.next %}
+            <div>
+              <span class="label--gray">{{ p.start | date: "%s" | plus: offset | date: "%H:%M" }}</span>
+              <span class="content--base">{{ p.title }}</span>
+            </div>
+          {% endfor %}
+        {% endif %}
       </div>
       {% if column == 1 or forloop.last %}
         </div>

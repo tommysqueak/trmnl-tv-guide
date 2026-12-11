@@ -13,6 +13,9 @@
   <channel id="5.uk">
     <display-name lang="en">5 HD</display-name>
   </channel>
+  <channel id="BBCTwoLondon.uk">
+    <display-name lang="en">BBC Two London HD</display-name>
+  </channel>
   <programme channel="BBCOneLondonHD.uk" start="20300102190000 +0000" stop="20300102200000 +0000">
     <title lang="en">Fading News</title>
     <desc lang="en">Already over.</desc>
@@ -50,5 +53,8 @@
   </programme>
   <programme channel="5.uk" start="20300102200000 +0000" stop="20300102210000 +0000">
     <title lang="en">Vet Show</title>
+  </programme>
+  <programme channel="BBCTwoLondon.uk" start="20300102213000 +0000" stop="20300102220000 +0000">
+    <title lang="en">QI (XL)</title>
   </programme>
 </tv>

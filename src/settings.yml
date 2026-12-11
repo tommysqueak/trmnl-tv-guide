@@ -21,3 +21,8 @@ custom_fields:
     name: Author bio
     github_url: https://github.com/tommysqueak
     optional: true
+  - keyname: programmes
+    field_type: string
+    name: Followed programmes
+    description: Comma-separated programme names to watch for, e.g. QI, Taskmaster
+    optional: true
