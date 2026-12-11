@@ -1,9 +1,12 @@
 import re
-import requests
 import xml.etree.ElementTree as ET
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
-EPG_URL = "https://raw.githubusercontent.com/dp247/Freeview-EPG/refs/heads/master/epg.xml"
+import requests
+
+EPG_URL = (
+    "https://raw.githubusercontent.com/dp247/Freeview-EPG/refs/heads/master/epg.xml"
+)
 FMT = "%Y%m%d%H%M%S %z"
 
 
@@ -16,7 +19,11 @@ class ChunkStream:
 
 
 def field_names(input, field):
-    values = input.get("trmnl", {}).get("plugin_settings", {}).get("custom_fields_values", {})
+    values = (
+        input.get("trmnl", {})
+        .get("plugin_settings", {})
+        .get("custom_fields_values", {})
+    )
     names, seen = [], set()
     for name in values.get(field, "").split(","):
         name = name.strip()
@@ -39,7 +46,11 @@ def now_and_next(programmes, now):
 
 
 def to_entry(p):
-    return {"title": p["title"], "start": p["start"].isoformat(), "end": p["stop"].isoformat()}
+    return {
+        "title": p["title"],
+        "start": p["start"].isoformat(),
+        "end": p["stop"].isoformat(),
+    }
 
 
 def record_match(matches, title, start, stop, channel):
@@ -57,10 +68,12 @@ def run(input):
     try:
         resp = requests.get(EPG_URL, stream=True, timeout=8)
         resp.raise_for_status()
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         programmes = {}
         names = {}
-        for _, el in ET.iterparse(ChunkStream(resp.iter_content(64 * 1024)), events=("end",)):
+        for _, el in ET.iterparse(
+            ChunkStream(resp.iter_content(64 * 1024)), events=("end",)
+        ):
             if el.tag == "channel":
                 cid = el.get("id")
                 display = el.findtext("display-name")
@@ -75,11 +88,13 @@ def run(input):
                 channel = el.get("channel")
                 title = el.findtext("title")
                 if channel in programmes:
-                    programmes[channel].append({
-                        "title": title,
-                        "start": datetime.strptime(el.get("start"), FMT),
-                        "stop": datetime.strptime(el.get("stop"), FMT),
-                    })
+                    programmes[channel].append(
+                        {
+                            "title": title,
+                            "start": datetime.strptime(el.get("start"), FMT),
+                            "stop": datetime.strptime(el.get("stop"), FMT),
+                        }
+                    )
                 if title and matches:
                     start = datetime.strptime(el.get("start"), FMT)
                     stop = datetime.strptime(el.get("stop"), FMT)
@@ -94,24 +109,35 @@ def run(input):
     for name in chosen:
         cid = wanted.get(slug(name))
         if cid is None:
-            channels.append({"name": name, "unavailable": True, "now": None, "next": []})
+            channels.append(
+                {"name": name, "unavailable": True, "now": None, "next": []}
+            )
             continue
         now_p, next_ps = now_and_next(programmes.get(cid, []), now)
-        channels.append({
-            "name": names[cid],
-            "now": to_entry(now_p) if now_p else None,
-            "next": [to_entry(p) for p in next_ps],
-        })
+        channels.append(
+            {
+                "name": names[cid],
+                "now": to_entry(now_p) if now_p else None,
+                "next": [to_entry(p) for p in next_ps],
+            }
+        )
 
     followed = []
     for q in queries:
         hit = matches[q.lower()]
         if hit:
             start, stop, title, channel = hit
-            followed.append({
-                "query": q, "title": title, "channel": names.get(channel),
-                "start": start.isoformat(), "end": stop.isoformat(),
-            })
+            followed.append(
+                {
+                    "query": q,
+                    "title": title,
+                    "channel": names.get(channel),
+                    "start": start.isoformat(),
+                    "end": stop.isoformat(),
+                }
+            )
         else:
-            followed.append({"query": q, "title": None, "channel": None, "start": None, "end": None})
+            followed.append(
+                {"query": q, "title": None, "channel": None, "start": None, "end": None}
+            )
     return {"channels": channels, "followed": followed}

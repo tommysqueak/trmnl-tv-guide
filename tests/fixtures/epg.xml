@@ -33,13 +33,13 @@
   <programme channel="BBCOneLondonHD.uk" start="20300102223000 +0000" stop="20300102230000 +0000">
     <title lang="en">Extra</title>
   </programme>
-  <programme channel="ITV1HD.uk" start="20300102190000 +0000" stop="20300102200000 +0000">
+  <programme channel="ITV1London.uk" start="20300102190000 +0000" stop="20300102200000 +0000">
     <title lang="en">Old Show</title>
   </programme>
-  <programme channel="ITV1HD.uk" start="20300102204500 +0000" stop="20300102211500 +0000">
+  <programme channel="ITV1London.uk" start="20300102204500 +0000" stop="20300102211500 +0000">
     <title lang="en">Midweek Quiz</title>
   </programme>
-  <programme channel="ITV1HD.uk" start="20300102211500 +0000" stop="20300102220000 +0000">
+  <programme channel="ITV1London.uk" start="20300102211500 +0000" stop="20300102220000 +0000">
     <title lang="en">Detective</title>
   </programme>
   <programme channel="Channel4London.uk" start="20300102200000 +0000" stop="20300102213000 +0000">
