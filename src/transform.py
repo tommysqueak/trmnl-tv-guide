@@ -23,6 +23,10 @@ def now_and_next(programmes, now):
     return now_p, next_ps
 
 
+def to_entry(p):
+    return {"title": p["title"], "start": p["start"].isoformat(), "end": p["stop"].isoformat()}
+
+
 def run(input):
     try:
         resp = requests.get(EPG_URL, stream=True, timeout=8)
@@ -49,7 +53,7 @@ def run(input):
         now_p, next_ps = now_and_next(programmes[cid], now)
         channels.append({
             "name": names[cid],
-            "now": {"title": now_p["title"]} if now_p else None,
-            "next": [{"title": p["title"]} for p in next_ps],
+            "now": to_entry(now_p) if now_p else None,
+            "next": [to_entry(p) for p in next_ps],
         })
     return {"channels": channels}

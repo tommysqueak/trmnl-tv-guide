@@ -1,7 +1,40 @@
-<div class="layout layout--col layout--center">
-  <span class="title title--large">Hello, TRMNL!</span>
-</div>
+{% assign offset = trmnl.user.utc_offset | default: 0 %}
+{% assign count = channels | size %}
+
+{% if count == 0 %}
+  <div class="layout layout--col layout--center gap--large">
+    <span class="title title--large">Guide unavailable</span>
+    <span class="content--small">TV listings could not be fetched or read. They will retry on the next refresh.</span>
+  </div>
+{% else %}
+  <div class="layout layout--col layout--stretch-x gap--small">
+    {% for channel in channels %}
+      {% assign column = forloop.index0 | modulo: 2 %}
+      {% if column == 0 %}
+        <div class="flex flex--row flex--top gap--small grow">
+      {% endif %}
+      <div class="flex flex--col flex--top flex--left gap--small grow">
+        <span class="title--base">{{ channel.name }}</span>
+        {% if channel.now %}
+          <div>
+            <span class="label--small">{{ channel.now.start | date: "%s" | plus: offset | date: "%H:%M" }}–{{ channel.now.end | date: "%s" | plus: offset | date: "%H:%M" }}</span>
+            <span class="title--base">{{ channel.now.title }}</span>
+          </div>
+        {% endif %}
+        {% for p in channel.next %}
+          <div>
+            <span class="label--gray">{{ p.start | date: "%s" | plus: offset | date: "%H:%M" }}</span>
+            <span class="content--base">{{ p.title }}</span>
+          </div>
+        {% endfor %}
+      </div>
+      {% if column == 1 or forloop.last %}
+        </div>
+      {% endif %}
+    {% endfor %}
+  </div>
+{% endif %}
 
 <div class="title_bar">
-  <span class="title">My Plugin</span>
+  <span class="title">UK TV Guide</span>
 </div>
