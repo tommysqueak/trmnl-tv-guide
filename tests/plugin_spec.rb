@@ -11,7 +11,7 @@ RSpec.describe 'UK TV Guide' do
   end
 
   # The values of the custom fields in src/settings.yml to test with.
-  let(:custom_fields) { {} }
+  let(:custom_fields) { { 'programmes' => 'qi, film' } }
 
   # Every view on TRMNL's devices, a failing API and every select option, checked for page errors and leaked values.
   it_behaves_like 'a publishable recipe'
@@ -29,7 +29,7 @@ RSpec.describe 'UK TV Guide' do
 
   describe 'full view' do
     it 'lists every channel with now and next in local time' do
-      screen = trmnl.render(view: 'full', now:, mocks:)
+      screen = trmnl.render(view: 'full', now:, mocks:, custom_fields: {})
 
       expect(screen).to have_text('BBC One').and have_text('Evening News')
         .and have_text('21:00–22:00').and have_text('Drama Hour')
@@ -46,6 +46,22 @@ RSpec.describe 'UK TV Guide' do
       expect(screen).to have_text('Guide unavailable')
         .and have_text('TV listings could not be fetched or read')
         .and have_no_text('Evening News')
+        .and have_no_text('QI (XL)')
+    end
+
+    it 'shows each followed programme with its next airing, in local time' do
+      screen = trmnl.render(view: 'full', now:, mocks:, custom_fields: { 'programmes' => 'film, qi' })
+
+      expect(screen).to have_text('Big Film').and have_text('Channel 4 London HD')
+        .and have_text('21:00–22:30')
+        .and have_text('QI (XL)').and have_text('BBC Two London HD')
+        .and have_text('22:30–23:00')
+    end
+
+    it 'shows a not-scheduled state for a followed programme with nothing upcoming' do
+      screen = trmnl.render(view: 'full', now:, mocks:, custom_fields: { 'programmes' => 'taskmaster' })
+
+      expect(screen).to have_text('taskmaster').and have_text('Not scheduled')
     end
   end
 
@@ -86,6 +102,42 @@ RSpec.describe 'UK TV Guide' do
       five = channels.fetch('5 HD')
       expect(five.dig('now', 'title')).to eq('Vet Show')
       expect(five.fetch('next')).to eq([])
+    end
+
+    it 'finds a followed name on any channel, matching case-insensitively' do
+      run = trmnl.transform(now: '2030-01-02T20:30:00Z', mocks:, custom_fields: { 'programmes' => ' QI ' })
+
+      expect(run.data.fetch('followed')).to eq([{
+        'query' => 'QI', 'title' => 'QI (XL)', 'channel' => 'BBC Two London HD',
+        'start' => '2030-01-02T21:30:00+00:00', 'end' => '2030-01-02T22:00:00+00:00',
+      }])
+    end
+
+    it 'picks the earliest upcoming airing per followed name, across channels' do
+      run = trmnl.transform(now: '2030-01-02T20:30:00Z', mocks:, custom_fields: { 'programmes' => 'film, news' })
+      followed = run.data.fetch('followed')
+
+      expect(followed.map { it.fetch('title') }).to eq(['Big Film', 'Evening News'])
+      expect(followed.first.values_at('channel', 'start', 'end')).to eq(
+        ['Channel 4 London HD', '2030-01-02T20:00:00+00:00', '2030-01-02T21:30:00+00:00']
+      )
+      expect(followed.last.values_at('channel', 'start', 'end')).to eq(
+        ['BBC One London HD', '2030-01-02T20:00:00+00:00', '2030-01-02T21:00:00+00:00']
+      )
+    end
+
+    it 'reports a followed name with nothing upcoming as not scheduled' do
+      run = trmnl.transform(now: '2030-01-02T20:30:00Z', mocks:, custom_fields: { 'programmes' => 'taskmaster' })
+
+      expect(run.data.fetch('followed')).to eq([{
+        'query' => 'taskmaster', 'title' => nil, 'channel' => nil, 'start' => nil, 'end' => nil,
+      }])
+    end
+
+    it 'follows nothing when the programmes field is empty' do
+      run = trmnl.transform(now: '2030-01-02T20:30:00Z', mocks:, custom_fields: { 'programmes' => ' , ' })
+
+      expect(run.data.fetch('followed')).to eq([])
     end
 
     it 'degrades to an error payload when the EPG fetch fails' do
