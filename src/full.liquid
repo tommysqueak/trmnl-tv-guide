@@ -47,14 +47,12 @@
             <span class="title--base">{{ channel.now.title }}</span>
           </div>
         {% endif %}
-        {% if following == 0 %}
-          {% for p in channel.next %}
-            <div>
-              <span class="label--gray">{{ p.start | date: "%s" | plus: offset | date: "%H:%M" }}</span>
-              <span class="content--base">{{ p.title }}</span>
-            </div>
-          {% endfor %}
-        {% endif %}
+        {% for p in channel.next %}
+          <div>
+            <span class="label--gray">{{ p.start | date: "%s" | plus: offset | date: "%H:%M" }}</span>
+            <span class="content--base">{{ p.title }}</span>
+          </div>
+        {% endfor %}
       </div>
       {% if column == 1 or forloop.last %}
         </div>
