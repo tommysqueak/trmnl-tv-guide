@@ -32,8 +32,10 @@
           {% if channel.unavailable %}
             <span class="content--base">Unavailable</span>
           {% elsif channel.now %}
-            <div class="mb--2 flex">
-              <div class="label--large shrink-0">{{ channel.now.start | date: "%s" | plus: offset | date: "%H:%M" }}–{{ channel.now.end | date: "%s" | plus: offset | date: "%H:%M" }}</div>
+            <div class="mb--2 flex flex--row flex--center-y gap--xsmall">
+              {% if channel.image %}
+                <img alt="" class="image--adaptive h--6 w--auto shrink-0" src="{{ channel.image }}">
+              {% endif %}
               <div class="text--large clamp--1">{{ channel.now.title }}</div>
             </div>
           {% endif %}
