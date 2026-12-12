@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <tv generator-info-name="freeview-epg">
-  <channel id="BBCOneLondonHD.uk">
+  <channel id="BBCOneEast.uk">
     <display-name lang="en">BBC One East HD</display-name>
     <icon src="https://example.com/bbc-one.png"></icon>
   </channel>
-  <channel id="ITV1HD.uk">
+  <channel id="ITV1CentralW.uk">
     <display-name lang="en">ITV1 Central (West) HD</display-name>
   </channel>
   <channel id="Channel4London.uk">
@@ -16,30 +16,30 @@
   <channel id="BBCTwoLondon.uk">
     <display-name lang="en">BBC Two London HD</display-name>
   </channel>
-  <programme channel="BBCOneLondonHD.uk" start="20300102190000 +0000" stop="20300102200000 +0000">
+  <programme channel="BBCOneEast.uk" start="20300102190000 +0000" stop="20300102200000 +0000">
     <title lang="en">Fading News</title>
     <desc lang="en">Already over.</desc>
   </programme>
-  <programme channel="BBCOneLondonHD.uk" start="20300102200000 +0000" stop="20300102210000 +0000">
+  <programme channel="BBCOneEast.uk" start="20300102200000 +0000" stop="20300102210000 +0000">
     <title lang="en">Evening News</title>
     <episode-num system="onscreen">S1E1</episode-num>
   </programme>
-  <programme channel="BBCOneLondonHD.uk" start="20300102210000 +0000" stop="20300102220000 +0000">
+  <programme channel="BBCOneEast.uk" start="20300102210000 +0000" stop="20300102220000 +0000">
     <title lang="en">Drama Hour</title>
   </programme>
-  <programme channel="BBCOneLondonHD.uk" start="20300102220000 +0000" stop="20300102223000 +0000">
+  <programme channel="BBCOneEast.uk" start="20300102220000 +0000" stop="20300102223000 +0000">
     <title lang="en">Late Film</title>
   </programme>
-  <programme channel="BBCOneLondonHD.uk" start="20300102223000 +0000" stop="20300102230000 +0000">
+  <programme channel="BBCOneEast.uk" start="20300102223000 +0000" stop="20300102230000 +0000">
     <title lang="en">Extra</title>
   </programme>
-  <programme channel="ITV1London.uk" start="20300102190000 +0000" stop="20300102200000 +0000">
+  <programme channel="ITV1CentralW.uk" start="20300102190000 +0000" stop="20300102200000 +0000">
     <title lang="en">Old Show</title>
   </programme>
-  <programme channel="ITV1London.uk" start="20300102204500 +0000" stop="20300102211500 +0000">
+  <programme channel="ITV1CentralW.uk" start="20300102204500 +0000" stop="20300102211500 +0000">
     <title lang="en">Midweek Quiz</title>
   </programme>
-  <programme channel="ITV1London.uk" start="20300102211500 +0000" stop="20300102220000 +0000">
+  <programme channel="ITV1CentralW.uk" start="20300102211500 +0000" stop="20300102220000 +0000">
     <title lang="en">Detective</title>
   </programme>
   <programme channel="Channel4London.uk" start="20300102200000 +0000" stop="20300102213000 +0000">
