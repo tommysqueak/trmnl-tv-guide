@@ -13,7 +13,42 @@
     <span class="content--small">Add a comma-separated list of channel names to the plugin's Channels setting, e.g. BBC One, ITV1, Channel 4, 5.</span>
   </div>
 {% else %}
-  <div class="layout layout--col layout--stretch-x gap--small">
+  <div class="layout layout--col layout--top layout--stretch-x gap--small">
+    {% if count == 0 %}
+      <div class="flex flex--row flex--top flex--left gap--small">
+        <span class="title--base">No channels chosen</span>
+        <span class="content--base">Add a comma-separated list of channel names to the plugin's Channels setting, e.g. BBC One, ITV1, Channel 4, 5.</span>
+      </div>
+    {% endif %}
+    {% for channel in channels %}
+      {% assign column = forloop.index0 | modulo: 2 %}
+      {% if column == 0 %}
+        <div class="gap--small grid grid--cols-2">
+      {% endif %}
+      <div class="item p--1">
+        <div class="meta"></div>
+        <div class="content">
+          <span class="title--base mb--2">{{ channel.name }}</span>
+          {% if channel.unavailable %}
+            <span class="content--base">Unavailable</span>
+          {% elsif channel.now %}
+            <div class="mb--2 flex">
+              <div class="label--large shrink-0">{{ channel.now.start | date: "%s" | plus: offset | date: "%H:%M" }}–{{ channel.now.end | date: "%s" | plus: offset | date: "%H:%M" }}</div>
+              <div class="text--large clamp--1">{{ channel.now.title }}</div>
+            </div>
+          {% endif %}
+          {% for p in channel.next %}
+            <div class="mb--1 flex">
+              <div class="label--gray label--large shrink-0">{{ p.start | date: "%s" | plus: offset | date: "%H:%M" }}</div>
+              <div class="content--large clamp--1">{{ p.title }}</div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% if column == 1 or forloop.last %}
+        </div>
+      {% endif %}
+    {% endfor %}
     {% for f in followed limit: 5 %}
       <div class="flex flex--row flex--top flex--left gap--small">
         {% if f.title %}
@@ -25,38 +60,6 @@
           <span class="content--base">Not scheduled</span>
         {% endif %}
       </div>
-    {% endfor %}
-    {% if count == 0 %}
-      <div class="flex flex--row flex--top flex--left gap--small">
-        <span class="title--base">No channels chosen</span>
-        <span class="content--base">Add a comma-separated list of channel names to the plugin's Channels setting, e.g. BBC One, ITV1, Channel 4, 5.</span>
-      </div>
-    {% endif %}
-    {% for channel in channels %}
-      {% assign column = forloop.index0 | modulo: 2 %}
-      {% if column == 0 %}
-        <div class="flex flex--row flex--top gap--small grow">
-      {% endif %}
-      <div class="flex flex--col flex--top flex--left gap--small grow">
-        <span class="title--base">{{ channel.name }}</span>
-        {% if channel.unavailable %}
-          <span class="content--base">Unavailable</span>
-        {% elsif channel.now %}
-          <div>
-            <span class="label--small">{{ channel.now.start | date: "%s" | plus: offset | date: "%H:%M" }}–{{ channel.now.end | date: "%s" | plus: offset | date: "%H:%M" }}</span>
-            <span class="title--base">{{ channel.now.title }}</span>
-          </div>
-        {% endif %}
-        {% for p in channel.next %}
-          <div>
-            <span class="label--gray">{{ p.start | date: "%s" | plus: offset | date: "%H:%M" }}</span>
-            <span class="content--base">{{ p.title }}</span>
-          </div>
-        {% endfor %}
-      </div>
-      {% if column == 1 or forloop.last %}
-        </div>
-      {% endif %}
     {% endfor %}
   </div>
 {% endif %}
