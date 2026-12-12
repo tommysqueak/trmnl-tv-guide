@@ -70,6 +70,8 @@ def run(input):
         resp.raise_for_status()
         now = datetime.now(UTC)
         programmes = {}
+        orphans = {}
+        id_slugs = {}
         names = {}
         for _, el in ET.iterparse(
             ChunkStream(resp.iter_content(64 * 1024)), events=("end",)
@@ -95,6 +97,16 @@ def run(input):
                             "stop": datetime.strptime(el.get("stop"), FMT),
                         }
                     )
+                else:
+                    id_slug = id_slugs.get(channel)
+                    if id_slug is None:
+                        id_slug = id_slugs[channel] = slug(channel or "")
+                    if id_slug:
+                        for key in wanted:
+                            if id_slug.startswith(key):
+                                orphans.setdefault(key, []).append(
+                                    (title, el.get("start"), el.get("stop"))
+                                )
                 if title and matches:
                     start = datetime.strptime(el.get("start"), FMT)
                     stop = datetime.strptime(el.get("stop"), FMT)
@@ -107,13 +119,24 @@ def run(input):
 
     channels = []
     for name in chosen:
-        cid = wanted.get(slug(name))
+        key = slug(name)
+        cid = wanted.get(key)
         if cid is None:
             channels.append(
                 {"name": name, "unavailable": True, "now": None, "next": []}
             )
             continue
-        now_p, next_ps = now_and_next(programmes.get(cid, []), now)
+        entries = programmes.get(cid, [])
+        if not entries and orphans.get(key):
+            entries = [
+                {
+                    "title": title,
+                    "start": datetime.strptime(start, FMT),
+                    "stop": datetime.strptime(stop, FMT),
+                }
+                for title, start, stop in orphans[key]
+            ]
+        now_p, next_ps = now_and_next(entries, now)
         channels.append(
             {
                 "name": names[cid],
