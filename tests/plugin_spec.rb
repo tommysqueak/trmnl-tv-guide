@@ -73,6 +73,14 @@ RSpec.describe 'UK TV Guide' do
         .and have_text('22:30–23:00')
     end
 
+    it 'shows next programmes alongside followed ones' do
+      screen = trmnl.render(view: 'full', now:, mocks:,
+        custom_fields: { 'channels' => 'bbc one', 'programmes' => 'film, qi' })
+
+      expect(screen).to have_text('QI (XL)').and have_text('Evening News')
+        .and have_text('Drama Hour')
+    end
+
     it 'shows a not-scheduled state for a followed programme with nothing upcoming' do
       screen = trmnl.render(view: 'full', now:, mocks:, custom_fields: { 'programmes' => 'taskmaster' })
 
