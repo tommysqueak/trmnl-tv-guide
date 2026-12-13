@@ -25,24 +25,27 @@
       {% if column == 0 %}
         <div class="gap--small grid grid--cols-2">
       {% endif %}
-      <div class="item p--1">
+      <div class="item item--emphasis-2 p--1">
         <div class="meta"></div>
-        <div class="content">
-          <span class="title--base mb--2">{{ channel.name }}</span>
+        <div class="content" style="justify-content: flex-start;">
+          <div class="flex flex--center">
+            {% if channel.image %}
+              <img alt="" class="image--adaptive h--12 w--auto shrink-0 mb--3" src="{{ channel.image }}">
+            {% else %}
+              <span class="title--xl mb--2">{{ channel.name }}</span>
+            {% endif %}
+          </div>
           {% if channel.unavailable %}
             <span class="content--base">Unavailable</span>
           {% elsif channel.now %}
             <div class="mb--2 flex flex--row flex--center-y gap--xsmall">
-              {% if channel.image %}
-                <img alt="" class="image--adaptive h--6 w--auto shrink-0" src="{{ channel.image }}">
-              {% endif %}
-              <div class="text--large clamp--1">{{ channel.now.title }}</div>
+              <div class="text--xlarge clamp--1">{{ channel.now.title }}</div>
             </div>
           {% endif %}
           {% for p in channel.next %}
             <div class="mb--1 flex">
               <div class="label--gray label--large shrink-0">{{ p.start | date: "%s" | plus: offset | date: "%H:%M" }}</div>
-              <div class="content--large clamp--1">{{ p.title }}</div>
+              <div class="content--large clamp--1 mt--0.5">{{ p.title }}</div>
             </div>
           {% endfor %}
         </div>
@@ -67,5 +70,5 @@
 {% endif %}
 
 <div class="title_bar">
-  <span class="title">UK TV Guide</span>
+  <span class="title">TV Guide (Yes, in our time!)</span>
 </div>
