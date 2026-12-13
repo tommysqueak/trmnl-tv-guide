@@ -4,7 +4,8 @@
 # Docs: https://help.trmnl.com/en/articles/10542599-importing-and-exporting-private-plugins#h_581fb988f0
 #
 ---
-strategy: polling
+id: 01a26fcc-1681-73c4-b99c-71080beeb30d
+strategy: static
 no_screen_padding: 'no'
 dark_mode: 'no'
 static_data: ''
@@ -14,7 +15,7 @@ polling_url: ''
 polling_headers: ''
 name: UK TV Guide
 description: ''
-refresh_interval: 1800
+refresh_interval: 15
 custom_fields:
   - keyname: author_bio
     field_type: author_bio
