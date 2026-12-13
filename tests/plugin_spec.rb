@@ -33,11 +33,19 @@ RSpec.describe 'UK TV Guide' do
         custom_fields: { 'channels' => 'bbc one, itv 1, channel-4, 5' })
 
       expect(screen).to have_text('BBC One East HD').and have_text('Evening News')
-        .and have_text('21:00–22:00').and have_text('Drama Hour')
+        .and have_text('Drama Hour')
         .and have_text('22:00').and have_text('Late Film')
         .and have_text('ITV1 Central (West) HD').and have_text('Midweek Quiz')
         .and have_text('Channel 4 London HD').and have_text('Big Film')
-        .and have_text('21:00–22:30').and have_text('5 HD').and have_text('Vet Show')
+        .and have_text('22:30').and have_text('5 HD').and have_text('Vet Show')
+    end
+
+    it 'shows the channel image beside the now programme, with no now times' do
+      screen = trmnl.render(view: 'full', now:, mocks:, custom_fields: { 'channels' => 'bbc one' })
+
+      expect(screen).to have_selector('img.image--adaptive[src^="data:image/png;base64,"]')
+        .and have_text('Evening News')
+        .and have_no_text('21:00–22:00')
     end
 
     it 'shows a setup hint when no channels are configured' do
@@ -97,6 +105,15 @@ RSpec.describe 'UK TV Guide' do
       expect(run.data.fetch('channels').map { it.fetch('name') }).to eq(
         ['BBC One East HD', 'ITV1 Central (West) HD', 'Channel 4 London HD', '5 HD']
       )
+    end
+
+    it 'carries each channel icon through as its image' do
+      run = trmnl.transform(now:, mocks:, custom_fields: { 'channels' => 'bbc one, channel 4, dave' })
+      channels = run.data.fetch('channels').to_h { [it.fetch('name'), it] }
+
+      expect(channels.fetch('BBC One East HD').fetch('image')).to start_with('data:image/png;base64,')
+      expect(channels.fetch('Channel 4 London HD')).to include('image' => nil)
+      expect(channels.fetch('dave')).to include('image' => nil)
     end
 
     it 'matches a chosen name ignoring case, whitespace and punctuation' do

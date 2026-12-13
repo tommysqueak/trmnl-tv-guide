@@ -71,6 +71,7 @@ def run(input):
         now = datetime.now(UTC)
         programmes = {}
         names = {}
+        icons = {}
         for _, el in ET.iterparse(
             ChunkStream(resp.iter_content(64 * 1024)), events=("end",)
         ):
@@ -78,6 +79,8 @@ def run(input):
                 cid = el.get("id")
                 display = el.findtext("display-name")
                 names[cid] = display
+                icon = el.find("icon")
+                icons[cid] = icon.get("src") if icon is not None else None
                 epg = slug(display or "")
                 if epg:
                     for key, hit in wanted.items():
@@ -110,13 +113,14 @@ def run(input):
         cid = wanted.get(slug(name))
         if cid is None:
             channels.append(
-                {"name": name, "unavailable": True, "now": None, "next": []}
+                {"name": name, "unavailable": True, "image": None, "now": None, "next": []}
             )
             continue
         now_p, next_ps = now_and_next(programmes.get(cid, []), now)
         channels.append(
             {
                 "name": names[cid],
+                "image": icons.get(cid),
                 "now": to_entry(now_p) if now_p else None,
                 "next": [to_entry(p) for p in next_ps],
             }
