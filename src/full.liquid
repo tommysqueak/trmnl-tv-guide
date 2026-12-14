@@ -28,12 +28,11 @@
       <div class="item item--emphasis-2 p--1">
         <div class="meta"></div>
         <div class="content" style="justify-content: flex-start;">
-          <div class="flex flex--center">
+          <div class="flex flex--row flex--center-y gap--xsmall">
             {% if channel.image %}
-              <img alt="" class="image--adaptive h--12 w--auto shrink-0 mb--3" src="{{ channel.image }}">
-            {% else %}
-              <span class="title--xlarge mb--2">{{ channel.name }}</span>
+              <img alt="" class="image--adaptive h--12 w--auto shrink-0" src="{{ channel.image }}">
             {% endif %}
+            <span class="title--xlarge clamp--1 mb--2">{{ channel.name }}</span>
           </div>
           {% if channel.unavailable %}
             <span class="content--base">Unavailable</span>
@@ -57,9 +56,11 @@
     {% for f in followed limit: 5 %}
       <div class="flex flex--row flex--top flex--left gap--small">
         {% if f.title %}
+          {% capture start_time %}{% render "local_time", time: f.start, offset: offset %}{% endcapture %}
+          {% capture end_time %}{% render "local_time", time: f.end, offset: offset %}{% endcapture %}
           <span class="title--base">{{ f.title }}</span>
           <span class="content--base">{{ f.channel }}</span>
-          <span class="label--small">{% render "local_time", time: f.start, offset: offset %}–{% render "local_time", time: f.end, offset: offset %}</span>
+          <span class="label--small">{{ start_time | strip }}–{{ end_time | strip }}</span>
         {% else %}
           <span class="title--base">{{ f.query }}</span>
           <span class="content--base">Not scheduled</span>
