@@ -28,12 +28,11 @@
       <div class="item item--emphasis-2 p--1">
         <div class="meta"></div>
         <div class="content" style="justify-content: flex-start;">
-          <div class="flex flex--center">
+          <div class="flex flex--row flex--center-y gap--xsmall">
             {% if channel.image %}
-              <img alt="" class="image--adaptive h--12 w--auto shrink-0 mb--3" src="{{ channel.image }}">
-            {% else %}
-              <span class="title--xlarge mb--2">{{ channel.name }}</span>
+              <img alt="" class="image--adaptive h--12 w--auto shrink-0" src="{{ channel.image }}">
             {% endif %}
+            <span class="title--xlarge clamp--1 mb--2">{{ channel.name }}</span>
           </div>
           {% if channel.unavailable %}
             <span class="content--base">Unavailable</span>
