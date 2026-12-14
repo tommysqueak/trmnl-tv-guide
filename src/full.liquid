@@ -56,9 +56,11 @@
     {% for f in followed limit: 5 %}
       <div class="flex flex--row flex--top flex--left gap--small">
         {% if f.title %}
+          {% capture start_time %}{% render "local_time", time: f.start, offset: offset %}{% endcapture %}
+          {% capture end_time %}{% render "local_time", time: f.end, offset: offset %}{% endcapture %}
           <span class="title--base">{{ f.title }}</span>
           <span class="content--base">{{ f.channel }}</span>
-          <span class="label--small">{% render "local_time", time: f.start, offset: offset %}–{% render "local_time", time: f.end, offset: offset %}</span>
+          <span class="label--small">{{ start_time | strip }}–{{ end_time | strip }}</span>
         {% else %}
           <span class="title--base">{{ f.query }}</span>
           <span class="content--base">Not scheduled</span>
