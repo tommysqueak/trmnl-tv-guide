@@ -32,7 +32,7 @@
             {% if channel.image %}
               <img alt="" class="image--adaptive h--12 w--auto shrink-0 mb--3" src="{{ channel.image }}">
             {% else %}
-              <span class="title--xl mb--2">{{ channel.name }}</span>
+              <span class="title--xlarge mb--2">{{ channel.name }}</span>
             {% endif %}
           </div>
           {% if channel.unavailable %}
@@ -44,7 +44,7 @@
           {% endif %}
           {% for p in channel.next %}
             <div class="mb--1 flex">
-              <div class="label--gray label--large shrink-0">{{ p.start | date: "%s" | plus: offset | date: "%H:%M" }}</div>
+              <div class="label--gray label--large shrink-0">{% render "local_time", time: p.start, offset: offset %}</div>
               <div class="content--large clamp--1 mt--0.5">{{ p.title }}</div>
             </div>
           {% endfor %}
@@ -59,7 +59,7 @@
         {% if f.title %}
           <span class="title--base">{{ f.title }}</span>
           <span class="content--base">{{ f.channel }}</span>
-          <span class="label--small">{{ f.start | date: "%s" | plus: offset | date: "%H:%M" }}–{{ f.end | date: "%s" | plus: offset | date: "%H:%M" }}</span>
+          <span class="label--small">{% render "local_time", time: f.start, offset: offset %}–{% render "local_time", time: f.end, offset: offset %}</span>
         {% else %}
           <span class="title--base">{{ f.query }}</span>
           <span class="content--base">Not scheduled</span>

@@ -1,1 +1,7 @@
-
+{% template local_time %}
+{% assign host = time | date: "%s" | plus: 0 | date: "%z" %}
+{% assign mm = host | slice: 3, 2 | plus: 0 | times: 60 %}
+{% assign host_offset = host | slice: 1, 2 | plus: 0 | times: 3600 | plus: mm %}
+{% if host contains "-" %}{% assign host_offset = host_offset | times: -1 %}{% endif %}
+{{ time | date: "%s" | plus: offset | minus: host_offset | date: "%H:%M" }}
+{% endtemplate %}

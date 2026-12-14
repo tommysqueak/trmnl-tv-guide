@@ -13,6 +13,14 @@ RSpec.describe 'UK TV Guide' do
   # The values of the custom fields in src/settings.yml to test with.
   let(:custom_fields) { { 'channels' => 'BBC One, ITV1, Channel 4, 5', 'programmes' => 'qi, film' } }
 
+  def with_env(changes)
+    old = changes.to_h { |key, _| [key, ENV[key]] }
+    changes.each { |key, value| ENV[key] = value }
+    yield
+  ensure
+    old.each { |key, value| value ? ENV[key] = value : ENV.delete(key) }
+  end
+
   # Every view on TRMNL's devices, a failing API and every select option, checked for page errors and leaked values.
   it_behaves_like 'a publishable recipe'
 
@@ -93,6 +101,14 @@ RSpec.describe 'UK TV Guide' do
       screen = trmnl.render(view: 'full', now:, mocks:, custom_fields: { 'programmes' => 'taskmaster' })
 
       expect(screen).to have_text('taskmaster').and have_text('Not scheduled')
+    end
+
+    it 'keeps local times stable whatever timezone the host renders in' do
+      with_env('TZ' => 'Europe/Ljubljana') do
+        screen = trmnl.render(view: 'full', now:, mocks:, custom_fields: { 'channels' => 'bbc one' })
+
+        expect(screen).to have_text('22:00').and have_text('23:00').and have_no_text('00:00')
+      end
     end
   end
 
